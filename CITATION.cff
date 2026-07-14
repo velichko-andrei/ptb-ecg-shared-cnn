@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+title: "Multi-Lead Shared-Weight CNN for Myocardial Infarction Detection"
+type: software
+authors:
+  - family-names: "Velichko"
+    given-names: "Andrei"
+    orcid: "https://orcid.org/0000-0002-9341-1831"
+repository-code: "https://github.com/velichko-andrei/ptb-ecg-shared-cnn"
+license: MIT
+version: 0.1.0
+date-released: 2026-07-14
