@@ -20,9 +20,10 @@ The pipeline performs the following operations:
 5. Detects QRS events from a multichannel first-difference representation using a one-component truncated SVD and adaptive peak detection.
 6. Extracts 800 ms heartbeat windows centered on detected peaks (`±400 ms`, at 1 kHz).
 7. Computes 128-scale Morlet CWT maps for each selected lead.
-8. Applies magnitude, `log1p` dynamic-range compression, and global Z-score normalization.
-9. Trains a shared-weight multi-branch 2D CNN.
-10. Evaluates the model with five-fold grouped cross-validation and aggregates segment probabilities at the recording level.
+8. Optionally derives local 2D SVD-entropy maps from the CWT scalograms using the included `ENTRMAP.py` module.
+9. Applies magnitude, `log1p` dynamic-range compression, and global Z-score normalization.
+10. Trains a shared-weight multi-branch 2D CNN.
+11. Evaluates the model with five-fold grouped cross-validation and aggregates segment probabilities at the recording level.
 
 ## Model architecture
 
@@ -62,6 +63,7 @@ The complete model receives three such tensors, one for each selected lead.
 ```text
 ptb-ecg-shared-cnn/
 ├── main_pipeline.py
+├── ENTRMAP.py
 ├── requirements.txt
 ├── README.md
 ├── LICENSE
@@ -69,7 +71,7 @@ ptb-ecg-shared-cnn/
 └── .gitignore
 ```
 
-The current script also imports a project-specific module named `ENTRMAP`. Add your original `ENTRMAP.py` file to the repository before running cache generation.
+The `ENTRMAP.py` module is included in the repository and is used for generating local entropy-map representations from CWT scalograms.
 
 ## Dataset
 
@@ -117,27 +119,22 @@ pip install -r requirements.txt
 
 ## Required local files
 
-The script currently starts in precomputed-cache mode and expects:
+The repository includes the source files required by the pipeline, including `ENTRMAP.py`.
+
+The script currently starts in precomputed-cache mode and expects the following local cache file in the repository root:
 
 ```text
 SVD_matrix_1_6_10.pkl
 ```
 
-It also imports:
+The cache file is not included in the repository because it can be large and is generated from the PTB records.
 
-```text
-ENTRMAP.py
-```
+### Option A — use an existing cache
 
-Therefore, before running the current version, use one of these approaches:
-
-### Option A — use the existing cache
-
-Place the following files in the repository root:
+Place the following file in the repository root:
 
 ```text
 SVD_matrix_1_6_10.pkl
-ENTRMAP.py
 ```
 
 Then run:
@@ -148,9 +145,8 @@ python main_pipeline.py
 
 ### Option B — regenerate the cache from PhysioNet records
 
-1. Add `ENTRMAP.py`.
-2. Download and unpack the PTB dataset.
-3. In `main_pipeline.py`, change the cache-selection condition from:
+1. Download and unpack the PTB dataset.
+2. In `main_pipeline.py`, change the cache-selection condition from:
 
 ```python
 if (1):
@@ -162,13 +158,13 @@ to:
 if (0):
 ```
 
-4. Run:
+3. Run:
 
 ```bash
 python main_pipeline.py
 ```
 
-The cache can be very large and should remain local.
+The regenerated cache should remain local and should not be committed to the repository.
 
 ## Mixed-precision acceleration
 
